@@ -28,8 +28,6 @@
           rpcbind=0.0.0.0
           rpcallowip=0.0.0.0/0
           rpcport=8332
-          rpcuser=bitcoin
-          rpcpassword=bitcoinrpc123
 
           # P2P configuration
           bind=0.0.0.0
@@ -40,24 +38,53 @@
         '';
       in
       {
-        packages."image/bitcoind" = pkgs.dockerTools.buildImage {
-          name = "bitcoind";
-          tag = "latest";
+        packages = {
+          "image/bitcoind" = pkgs.dockerTools.buildImage {
+            name = "bitcoind";
+            tag = "latest";
 
-          config = {
-            Cmd = [
-              "${pkgs.bitcoind-knots}/bin/bitcoind"
-              "-conf=${bitcoinConf}"
-              "-datadir=/var/lib/bitcoin"
-            ];
+            config = {
+              Cmd = [
+                "${pkgs.bitcoind-knots}/bin/bitcoind"
+                "-conf=${bitcoinConf}"
+                "-datadir=/var/lib/bitcoin"
+              ];
 
-            Volumes = {
-              "/var/lib/bitcoin" = { };
+              Volumes = {
+                "/var/lib/bitcoin" = { };
+              };
+
+              ExposedPorts = {
+                "8332/tcp" = { }; # RPC
+                "8333/tcp" = { }; # P2P
+              };
             };
+          };
 
-            ExposedPorts = {
-              "8332/tcp" = { }; # RPC
-              "8333/tcp" = { }; # P2P
+          "image/electrs" = pkgs.dockerTools.buildImage {
+            name = "electrs";
+            tag = "latest";
+
+            config = {
+              Cmd = [
+                "${pkgs.electrs}/bin/electrs"
+                "--network=bitcoin"
+                "--daemon-rpc-addr=bitcoind:8332"
+                "--daemon-p2p-addr=bitcoind:8333"
+                "--electrum-rpc-addr=0.0.0.0:50001"
+                "--db-dir=/var/lib/electrs"
+                "--cookie-file=/var/lib/bitcoin/.cookie"
+                "--log-filters=INFO"
+              ];
+
+              Volumes = {
+                "/var/lib/electrs" = { };
+                "/var/lib/bitcoin" = { };
+              };
+
+              ExposedPorts = {
+                "50001/tcp" = { };
+              };
             };
           };
         };

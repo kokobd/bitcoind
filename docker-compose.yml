@@ -13,21 +13,15 @@ services:
       - "8332:8332"
       - "8333:8333"
     restart: unless-stopped
-  # electrs:
-  #   image: getumbrel/electrs:v0.9.4
-  #   container_name: electrs
-  #   depends_on:
-  #     bitcoind:
-  #       condition: service_started
-  #   volumes:
-  #     - electrs_data:/data
-  #   ports:
-  #     - "127.0.0.1:50001:50001" # Electrum TCP (localhost only)
-  #   environment:
-  #     - ELECTRS_LOG_FILTERS=INFO
-  #     - ELECTRS_NETWORK=bitcoin
-  #     - ELECTRS_DAEMON_RPC_ADDR=bitcoind:8332
-  #     - ELECTRS_DAEMON_P2P_ADDR=bitcoind:8333
-  #     - ELECTRS_ELECTRUM_RPC_ADDR=0.0.0.0:50001
-  #     - ELECTRS_DB_DIR=/data
-  #   restart: unless-stopped
+  electrs:
+    image: electrs:latest
+    container_name: electrs
+    depends_on:
+      bitcoind:
+        condition: service_started
+    volumes:
+      - electrs_data:/var/lib/electrs
+      - bitcoin_data:/var/lib/bitcoin:ro
+    ports:
+      - "127.0.0.1:50001:50001"
+    restart: unless-stopped
