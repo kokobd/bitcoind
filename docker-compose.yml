@@ -10,7 +10,7 @@ services:
     volumes:
       - bitcoin_data:/var/lib/bitcoin
     ports:
-      - "8332:8332"
+      - "127.0.0.1:8332:8332"
       - "8333:8333"
     restart: unless-stopped
   electrs:
